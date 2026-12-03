@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('content')
@@ -80,7 +79,6 @@
         transform: translateY(-2px);
     }
 
-    /* AREA PENCARIAN DAN FILTER */
     .filter-box {
         background: #f4f8ff;
         border: 1px solid #dce8fa;
@@ -271,7 +269,6 @@
         font-size: 12px;
     }
 
-    /* INFORMASI JUMLAH DATA */
     .course-summary {
         color: #64748b;
         font-size: 14px;
@@ -282,7 +279,6 @@
         color: #1d4ed8;
     }
 
-    /* PAGINATION */
     .pagination {
         margin-bottom: 0;
     }
@@ -321,12 +317,10 @@
 
 <div class="course-page">
     <div class="course-container">
-
         <div class="course-card">
 
             {{-- JUDUL HALAMAN --}}
             <div class="course-heading">
-
                 <div class="heading-title">
                     <div class="heading-icon">
                         <span>▤</span>
@@ -341,28 +335,22 @@
                 <a href="{{ route('courses.create') }}" class="btn-add">
                     + Tambah Kursus
                 </a>
-
             </div>
 
-            {{-- NOTIFIKASI BERHASIL --}}
+            {{-- NOTIFIKASI --}}
             @if (session('success'))
                 <div class="alert-success mb-4">
                     ✓ {{ session('success') }}
                 </div>
             @endif
 
-            {{-- FORM PENCARIAN DAN FILTER --}}
+            {{-- PENCARIAN DAN FILTER --}}
             <div class="filter-box">
-
                 <form method="GET" action="{{ route('courses.index') }}">
-
                     <div class="row g-3 align-items-end">
 
-                        {{-- PENCARIAN --}}
                         <div class="col-md-6">
-                            <label class="filter-label">
-                                Cari Kursus
-                            </label>
+                            <label class="filter-label">Cari Kursus</label>
 
                             <input
                                 type="search"
@@ -373,16 +361,10 @@
                             >
                         </div>
 
-                        {{-- FILTER STATUS --}}
                         <div class="col-md-3">
-                            <label class="filter-label">
-                                Filter Status
-                            </label>
+                            <label class="filter-label">Filter Status</label>
 
-                            <select
-                                name="status"
-                                class="form-select filter-input"
-                            >
+                            <select name="status" class="form-select filter-input">
                                 <option value="">Semua Status</option>
 
                                 <option value="open"
@@ -402,31 +384,22 @@
                             </select>
                         </div>
 
-                        {{-- TOMBOL CARI DAN RESET --}}
                         <div class="col-md-3 d-flex gap-2">
-
                             <button type="submit" class="btn-search">
                                 Cari
                             </button>
 
-                            <a
-                                href="{{ route('courses.index') }}"
-                                class="btn-reset"
-                            >
+                            <a href="{{ route('courses.index') }}" class="btn-reset">
                                 Reset
                             </a>
-
                         </div>
 
                     </div>
-
                 </form>
-
             </div>
 
-            {{-- TABEL DATA KURSUS --}}
+            {{-- TABEL KURSUS --}}
             <div class="table-responsive">
-
                 <table class="course-table">
 
                     <thead>
@@ -443,11 +416,8 @@
                     </thead>
 
                     <tbody>
-
                         @forelse ($courses as $course)
-
                             <tr>
-
                                 <td>
                                     {{ $courses->firstItem() + $loop->index }}
                                 </td>
@@ -470,36 +440,26 @@
                                     </span>
                                 </td>
 
-                                <td>
-                                    {{ $course->quota }} peserta
-                                </td>
+                                <td>{{ $course->quota }} peserta</td>
 
                                 <td>
                                     {{ $course->start_date?->format('d/m/Y') ?? '-' }}
                                 </td>
 
                                 <td>
-
                                     @if ($course->status == 'open')
-
                                         <span class="status-badge status-open">
                                             Dibuka
                                         </span>
-
                                     @elseif ($course->status == 'draft')
-
                                         <span class="status-badge status-draft">
                                             Draft
                                         </span>
-
                                     @else
-
                                         <span class="status-badge status-closed">
                                             Ditutup
                                         </span>
-
                                     @endif
-
                                 </td>
 
                                 {{-- TOMBOL AKSI --}}
@@ -508,65 +468,56 @@
 
                                         <a
                                             href="{{ route('courses.show', $course) }}"
-                                            class="btn btn-sm btn-detail"
-                                        >
+                                            class="btn btn-sm btn-detail">
                                             Detail
                                         </a>
 
                                         <a
                                             href="{{ route('courses.edit', $course) }}"
-                                            class="btn btn-sm btn-edit"
-                                        >
+                                            class="btn btn-sm btn-edit">
                                             Edit
                                         </a>
 
-                                        <form
-                                            method="POST"
-                                            action="{{ route('courses.destroy', $course) }}"
-                                            onsubmit="return confirm('Apakah kamu yakin ingin menghapus kursus ini?')"
-                                        >
+                                        {{-- HAPUS HANYA UNTUK OPERATOR --}}
+                                        @if (auth()->user()->role === 'operator')
+                                            <form
+                                                method="POST"
+                                                action="{{ route('courses.destroy', $course) }}"
+                                                onsubmit="return confirm('Apakah kamu yakin ingin menghapus kursus ini?')">
 
-                                            @csrf
-                                            @method('DELETE')
+                                                @csrf
+                                                @method('DELETE')
 
-                                            <button
-                                                type="submit"
-                                                class="btn btn-sm btn-delete"
-                                            >
-                                                Hapus
-                                            </button>
-
-                                        </form>
+                                                <button
+                                                    type="submit"
+                                                    class="btn btn-sm btn-delete">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        @endif
 
                                     </div>
                                 </td>
-
                             </tr>
 
                         @empty
-
                             <tr>
                                 <td colspan="8" class="empty-data">
-
                                     <div class="mb-2">
                                         <strong>Tidak Ada Kursus Ditemukan</strong>
                                     </div>
 
                                     Kursus yang sesuai dengan pencarian
                                     atau filter belum tersedia.
-
                                 </td>
                             </tr>
-
                         @endforelse
-
                     </tbody>
 
                 </table>
-
             </div>
 
-            {{-- INFORMASI JUMLAH DATA --}}
+            {{-- JUMLAH DATA --}}
             <div class="course-summary">
                 Menampilkan
                 <strong>{{ $courses->count() }}</strong>
@@ -581,7 +532,6 @@
             </div>
 
         </div>
-
     </div>
 </div>
 

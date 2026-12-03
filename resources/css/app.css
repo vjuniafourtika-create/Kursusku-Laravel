@@ -1,10 +1,110 @@
-
 @import 'bootstrap/dist/css/bootstrap.min.css';
 
+/* =================================
+   KURSUSKU - BLUE THEME
+================================= */
+
+:root {
+    --kk-primary: #2563eb;
+    --kk-dark: #164a78;
+    --kk-light: #edf7ff;
+    --kk-soft: #dbeeff;
+    --kk-muted: #64748b;
+    --kk-white: #ffffff;
+}
+
+/* Background utama */
+
 body {
-    background: #f7f8fa;
+    background: var(--kk-light);
+    color: var(--kk-dark);
+    font-family: 'Segoe UI', sans-serif;
+    min-height: 100vh;
+}
+
+/* Navbar */
+
+.navbar {
+    background: linear-gradient(135deg, #164a78, #2563eb) !important;
+    box-shadow: 0 4px 15px rgba(22, 74, 120, 0.12);
 }
 
 .navbar-brand {
     font-weight: 800;
+    letter-spacing: 0.4px;
+}
+
+/* Container */
+
+.container {
+    max-width: 1200px;
+}
+
+/* Card */
+
+.card {
+    background: var(--kk-white);
+    border: 1px solid #e0edfa;
+    border-radius: 16px;
+    box-shadow: 0 5px 18px rgba(37, 99, 235, 0.06);
+}
+
+/* Judul */
+
+h1, h2, h3, h4, h5 {
+    color: var(--kk-dark);
+    font-weight: 700;
+}
+
+/* Tombol utama */
+
+.btn-primary {
+    background: var(--kk-primary);
+    border-color: var(--kk-primary);
+    border-radius: 9px;
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+/* Form */
+
+.form-control,
+.form-select {
+    border: 1px solid #cbdff3;
+    border-radius: 9px;
+    padding: 10px 12px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--kk-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* Tabel */
+
+.table {
+    background: white;
+    vertical-align: middle;
+}
+
+.table thead th {
+    background: var(--kk-soft);
+    color: var(--kk-dark);
+}
+
+/* Alert */
+
+.alert {
+    border-radius: 12px;
+}
+
+/* Link */
+
+a {
+    text-decoration: none;
 }

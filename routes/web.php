@@ -1,11 +1,12 @@
-
 <?php
 
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\UserManagementController;
+use App\Http\Controllers\PublicRegistrationController;
+use App\Http\Controllers\ParticipantController;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Http\Request;
 
 /*
 |--------------------------------------------------------------------------
@@ -69,53 +70,29 @@ Route::middleware('guest')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Sistem Logout dan Profil
+| Pendaftaran Pengunjung Tanpa Login
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('auth')->group(function () {
+Route::get('/pendaftaran', [PublicRegistrationController::class, 'create'])
+    ->name('public-registration.create');
 
-    Route::post('/logout', [AuthController::class, 'logout'])
-        ->name('logout');
-
-    Route::get('/profile', function () {
-        return view('profile');
-    })->name('profile');
-
-});
+Route::post('/pendaftaran', [PublicRegistrationController::class, 'store'])
+    ->name('public-registration.store');
 
 
 /*
 |--------------------------------------------------------------------------
-| Halaman Formulir Pendaftaran
-|--------------------------------------------------------------------------
-*/
-
-Route::get('/pendaftaran', [EnrollmentController::class, 'create'])
-    ->name('enrollments.create');
-
-
-/*
-|--------------------------------------------------------------------------
-| Informasi Ketersediaan Kursus untuk Ajax
+| Ketersediaan Kursus
 |--------------------------------------------------------------------------
 */
 
 Route::get('/courses/{course}/availability', function (int $course) {
 
     $availability = [
-        1 => [
-            'course' => 'Web Dasar',
-            'remaining' => 12,
-        ],
-        2 => [
-            'course' => 'PHP Dasar',
-            'remaining' => 8,
-        ],
-        3 => [
-            'course' => 'Laravel Dasar',
-            'remaining' => 4,
-        ],
+        1 => ['course' => 'Web Dasar', 'remaining' => 12],
+        2 => ['course' => 'PHP Dasar', 'remaining' => 8],
+        3 => ['course' => 'Laravel Dasar', 'remaining' => 4],
     ];
 
     abort_unless(isset($availability[$course]), 404);
@@ -127,42 +104,44 @@ Route::get('/courses/{course}/availability', function (int $course) {
 
 /*
 |--------------------------------------------------------------------------
-| Validasi Formulir Pendaftaran
+| Route Admin dan Operator
 |--------------------------------------------------------------------------
 */
 
-Route::post('/pendaftaran/preview', function (Request $request) {
+Route::middleware(['auth', 'role:admin,operator'])->group(function () {
 
-    $data = $request->validate([
-        'name' => ['required', 'string', 'min:3', 'max:100'],
-        'email' => ['required', 'email'],
-        'course_id' => ['required', 'integer', 'in:1,2,3'],
-    ]);
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('logout');
 
-    return back()
-        ->with(
-            'success',
-            'Formulir berhasil divalidasi. Database akan ditambahkan pada pertemuan berikutnya.'
-        )
-        ->withInput();
+    Route::get('/profile', function () {
+        return view('profile');
+    })->name('profile');
 
-})->name('enrollments.preview');
+    // Manajemen kursus
+    Route::resource('courses', CourseController::class)
+        ->except(['destroy']);
+
+    // Manajemen pendaftaran staf
+    Route::resource('enrollments', EnrollmentController::class)
+        ->only(['index', 'store', 'create']);
+
+    // Daftar peserta
+    Route::get('/participants', [ParticipantController::class, 'index'])
+        ->name('participants.index');
+});
 
 
 /*
 |--------------------------------------------------------------------------
-| CRUD Kursus
+| Route Khusus Admin
 |--------------------------------------------------------------------------
 */
 
-Route::resource('courses', CourseController::class);
+Route::middleware(['auth', 'role:admin'])->group(function () {
 
+    Route::delete('/courses/{course}', [CourseController::class, 'destroy'])
+        ->name('courses.destroy');
 
-/*
-|--------------------------------------------------------------------------
-| CRUD Pendaftaran
-|--------------------------------------------------------------------------
-*/
-
-Route::resource('enrollments', EnrollmentController::class)
-    ->only(['index', 'store']);
+    Route::resource('users', UserManagementController::class)
+        ->except(['show']);
+});

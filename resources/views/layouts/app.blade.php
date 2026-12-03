@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="id">
 <head>
@@ -8,12 +7,19 @@
 
     <title>@yield('title', 'KursusKu')</title>
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- CSS KursusKu -->
+    <link rel="stylesheet" href="{{ asset('css/kursusku.css') }}">
 </head>
-<body>
+
+<body style="background-color: #EDF7FF;">
+
     @include('partials.navbar')
 
     <main class="container py-4">
+
         @if (session('success'))
             <div class="alert alert-success">
                 {{ session('success') }}
@@ -21,6 +27,11 @@
         @endif
 
         @yield('content')
+
     </main>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>
